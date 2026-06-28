@@ -20,22 +20,23 @@ input:focus{box-shadow:0 0 10px #00f0ff}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:15px;margin-top:30px}
 .card{background:#111;border:1px solid #333;border-radius:10px;padding:12px;transition:0.3s}
 .card:hover{border-color:#00f0ff;box-shadow:0 0 20px #00f0ff}
-.card img{width:100%;height:150px;object-fit:cover;border-radius:8px}
+.card img{width:100%;height:180px;object-fit:cover;border-radius:8px;background:#000}
 .admin-box{background:#111;border:2px solid #00f0ff;padding:30px;border-radius:12px;max-width:450px;margin:50px auto}
 h2{color:#00f0ff;margin-bottom:15px}
 .admin-list{margin-top:20px;text-align:left}
 .skin-item{background:#1a1a1a;padding:10px;margin:5px 0;border-radius:5px;display:flex;justify-content:space-between}
+.secret{position:fixed;bottom:10px;right:10px;width:30px;height:30px;opacity:0.01;cursor:pointer}
 </style>
 </head>
 <body>
 
-<!-- USER HOME PAGE -->
+<!-- USER HOME PAGE - Admin বাটন সরানো হইছে -->
 <div id="home" class="page active">
 <h1 class="logo glow">XIFAT SkinModz</h1>
 <p style="color:#aaa;margin:20px 0">আমাদের Website এ স্বাগতম। এখানে গেমিং এর সব প্রিমিয়াম স্কিন পেয়ে যাবেন</p>
 <button class="btn" onclick="showPage('gallery')">Start Now →</button>
-<br><br>
-<button class="btn" style="background:#333;color:#00f0ff" onclick="showPage('admin')">Admin Login</button>
+<!-- Secret Admin Access - কোণায় ক্লিক করলে Admin যাবে -->
+<div class="secret" onclick="showPage('admin')" title="Admin"></div>
 </div>
 
 <!-- USER GALLERY PAGE -->
@@ -66,7 +67,7 @@ h2{color:#00f0ff;margin-bottom:15px}
 <div class="admin-box">
 <h2>Add New Skin</h2>
 <input type="text" id="skinName" placeholder="Skin Name">
-<input type="text" id="skinImg" placeholder="Image URL">
+<input type="text" id="skinImg" placeholder="Image URL - imgbb.com থেকে নাও">
 <input type="text" id="skinLink" placeholder="Download Link">
 <button class="btn" onclick="addSkin()">+ Add Skin</button>
 <button class="btn red" onclick="logout()">Logout</button>
@@ -77,9 +78,14 @@ h2{color:#00f0ff;margin-bottom:15px}
 </div>
 
 <script>
-// ডাটা সেভ হবে Local Storage এ
 let skins = JSON.parse(localStorage.getItem('skins')) || [];
-const ADMIN_PASS = "Xifattt1"; // Admin পাসওয়ার্ড এটা
+const ADMIN_PASS = "Xifattt1";
+
+// URL দিয়ে সরাসরি Admin এ যাওয়া যাবে: #admin
+window.onload = function(){
+if(window.location.hash == '#admin') showPage('admin');
+else showPage('home');
+}
 
 function showPage(id){
 document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
@@ -95,7 +101,7 @@ html = '<div style="grid-column:1/-1"><h3>📦 No skins available yet</h3><p sty
 }
 skins.forEach(s=>{
 html += `<div class="card">
-<img src="${s.img}" onerror="this.src='https://via.placeholder.com/200x150/111/00f0ff?text=No+Image'">
+<img src="${s.img}" loading="lazy">
 <h3 style="margin:10px 0;color:#00f0ff">${s.name}</h3>
 <a href="${s.link}" target="_blank"><button class="btn">Download</button></a>
 </div>`;
@@ -108,7 +114,7 @@ let val = document.getElementById('search').value.toLowerCase();
 let filtered = skins.filter(s=>s.name.toLowerCase().includes(val));
 document.getElementById('skinList').innerHTML = filtered.length==0 ? '<p style="grid-column:1/-1">No result found</p>' : filtered.map(s=>`
 <div class="card">
-<img src="${s.img}" onerror="this.src='https://via.placeholder.com/200x150/111/00f0ff?text=No+Image'">
+<img src="${s.img}" loading="lazy">
 <h3 style="margin:10px 0;color:#00f0ff">${s.name}</h3>
 <a href="${s.link}" target="_blank"><button class="btn">Download</button></a>
 </div>`).join('');
