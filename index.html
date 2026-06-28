@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>XIFAT SkinModz</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#0a0a0a;color:#fff;font-family:'Courier New',monospace;text-align:center;min-height:100vh}
+.page{display:none;padding:40px 20px}
+.page.active{display:block}
+.logo{color:#00f0ff;text-shadow:0 0 15px #00f0ff;font-size:2.5rem;margin-bottom:20px}
+.glow{animation:glow 2s infinite}
+@keyframes glow{50%{text-shadow:0 0 30px #00f0ff}}
+.btn{padding:12px 30px;background:#00f0ff;color:#000;border:none;border-radius:8px;font-size:16px;cursor:pointer;margin:10px;box-shadow:0 0 15px #00f0ff}
+.btn:hover{box-shadow:0 0 25px #00f0ff}
+.btn.red{background:#ff0040;box-shadow:0 0 15px #ff0040}
+input{width:90%;max-width:400px;padding:12px;margin:8px 0;background:#1a1a1a;color:#00f0ff;border:1px solid #00f0ff;border-radius:6px;outline:none}
+input:focus{box-shadow:0 0 10px #00f0ff}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:15px;margin-top:30px}
+.card{background:#111;border:1px solid #333;border-radius:10px;padding:12px;transition:0.3s}
+.card:hover{border-color:#00f0ff;box-shadow:0 0 20px #00f0ff}
+.card img{width:100%;height:150px;object-fit:cover;border-radius:8px}
+.admin-box{background:#111;border:2px solid #00f0ff;padding:30px;border-radius:12px;max-width:450px;margin:50px auto}
+h2{color:#00f0ff;margin-bottom:15px}
+.admin-list{margin-top:20px;text-align:left}
+.skin-item{background:#1a1a1a;padding:10px;margin:5px 0;border-radius:5px;display:flex;justify-content:space-between}
+</style>
+</head>
+<body>
+
+<!-- USER HOME PAGE -->
+<div id="home" class="page active">
+<h1 class="logo glow">XIFAT SkinModz</h1>
+<p style="color:#aaa;margin:20px 0">আমাদের Website এ স্বাগতম। এখানে গেমিং এর সব প্রিমিয়াম স্কিন পেয়ে যাবেন</p>
+<button class="btn" onclick="showPage('gallery')">Start Now →</button>
+<br><br>
+<button class="btn" style="background:#333;color:#00f0ff" onclick="showPage('admin')">Admin Login</button>
+</div>
+
+<!-- USER GALLERY PAGE -->
+<div id="gallery" class="page">
+<h2 class="logo">Skin Gallery</h2>
+<p style="color:#aaa">Explore our collection of premium gaming skins</p>
+<input type="text" id="search" placeholder="🔍 Search skins..." onkeyup="searchSkin()">
+<div id="skinList" class="grid"></div>
+<br>
+<button class="btn" onclick="showPage('home')">← Back Home</button>
+</div>
+
+<!-- ADMIN LOGIN PAGE -->
+<div id="admin" class="page">
+<div class="admin-box">
+<h2>🔒 Admin Access</h2>
+<p style="color:#aaa;margin-bottom:20px">Enter password to continue</p>
+<input type="password" id="adminPass" placeholder="Enter admin password">
+<br>
+<button class="btn" onclick="adminLogin()">Access Dashboard</button>
+<br><br>
+<button class="btn" style="background:#333" onclick="showPage('home')">Back</button>
+</div>
+</div>
+
+<!-- ADMIN DASHBOARD PAGE -->
+<div id="dashboard" class="page">
+<div class="admin-box">
+<h2>Add New Skin</h2>
+<input type="text" id="skinName" placeholder="Skin Name">
+<input type="text" id="skinImg" placeholder="Image URL">
+<input type="text" id="skinLink" placeholder="Download Link">
+<button class="btn" onclick="addSkin()">+ Add Skin</button>
+<button class="btn red" onclick="logout()">Logout</button>
+
+<h3 style="margin-top:30px">All Skins</h3>
+<div id="adminList" class="admin-list"></div>
+</div>
+</div>
+
+<script>
+// ডাটা সেভ হবে Local Storage এ
+let skins = JSON.parse(localStorage.getItem('skins')) || [];
+const ADMIN_PASS = "Xifattt1"; // Admin পাসওয়ার্ড এটা
+
+function showPage(id){
+document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+if(id=='gallery') loadSkins();
+if(id=='dashboard') loadAdminSkins();
+}
+
+function loadSkins(){
+let html = '';
+if(skins.length==0){
+html = '<div style="grid-column:1/-1"><h3>📦 No skins available yet</h3><p style="color:#555">Admin থেকে স্কিন অ্যাড করুন</p></div>';
+}
+skins.forEach(s=>{
+html += `<div class="card">
+<img src="${s.img}" onerror="this.src='https://via.placeholder.com/200x150/111/00f0ff?text=No+Image'">
+<h3 style="margin:10px 0;color:#00f0ff">${s.name}</h3>
+<a href="${s.link}" target="_blank"><button class="btn">Download</button></a>
+</div>`;
+});
+document.getElementById('skinList').innerHTML = html;
+}
+
+function searchSkin(){
+let val = document.getElementById('search').value.toLowerCase();
+let filtered = skins.filter(s=>s.name.toLowerCase().includes(val));
+document.getElementById('skinList').innerHTML = filtered.length==0 ? '<p style="grid-column:1/-1">No result found</p>' : filtered.map(s=>`
+<div class="card">
+<img src="${s.img}" onerror="this.src='https://via.placeholder.com/200x150/111/00f0ff?text=No+Image'">
+<h3 style="margin:10px 0;color:#00f0ff">${s.name}</h3>
+<a href="${s.link}" target="_blank"><button class="btn">Download</button></a>
+</div>`).join('');
+}
+
+function adminLogin(){
+if(document.getElementById('adminPass').value == ADMIN_PASS){
+showPage('dashboard');
+document.getElementById('adminPass').value = '';
+}else{
+alert('Wrong Password! সঠিক পাসওয়ার্ড: Xifattt1');
+}
+}
+
+function addSkin(){
+let name = document.getElementById('skinName').value.trim();
+let img = document.getElementById('skinImg').value.trim();
+let link = document.getElementById('skinLink').value.trim();
+if(name && img && link){
+skins.push({name,img,link});
+localStorage.setItem('skins',JSON.stringify(skins));
+alert('Skin Added Successfully!');
+document.getElementById('skinName').value='';
+document.getElementById('skinImg').value='';
+document.getElementById('skinLink').value='';
+loadAdminSkins();
+}else{
+alert('সব ফিল্ড পূরণ করো!');
+}
+}
+
+function loadAdminSkins(){
+let html = skins.length==0 ? '<p style="color:#555">No skins added yet</p>' : skins.map((s,i)=>`
+<div class="skin-item">
+<span>${i+1}. ${s.name}</span>
+<button class="btn red" style="padding:5px 10px;font-size:12px" onclick="deleteSkin(${i})">Delete</button>
+</div>`).join('');
+document.getElementById('adminList').innerHTML = html;
+}
+
+function deleteSkin(i){
+if(confirm('Delete this skin?')){
+skins.splice(i,1);
+localStorage.setItem('skins',JSON.stringify(skins));
+loadAdminSkins();
+}
+}
+
+function logout(){
+showPage('home');
+}
+</script>
+</body>
+</html>
